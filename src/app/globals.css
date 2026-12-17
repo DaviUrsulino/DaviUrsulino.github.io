@@ -1,26 +1,116 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Mundo do entardecer: fundo noturno, texto cal, um azul claro que faz trabalho (ativo, link, etapa atual). */
+  --paper: #0b1830;      /* fundo */
+  --paper-2: #10213f;    /* fundo elevado */
+  --ink: #f3efe6;        /* texto principal: 15:1 */
+  --ink-2: #c9d1df;      /* texto secundário: 11:1 */
+  --ink-3: #98a5bd;      /* menor contraste para texto: 6.9:1 */
+  --cobalt: #9cbcff;     /* acento em texto/borda: 9:1 */
+  --cobalt-solid: #2f63c8; /* fundo de botão ativo, texto branco: 5.6:1 */
+  --cobalt-ink: #0b1830;
+  --rule: #f3efe624;
+  --sun: #f0b27a;
+  --focus: #9cbcff;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-cobalt: var(--cobalt);
+  --color-rule: var(--rule);
+  --color-cobalt-solid: var(--cobalt-solid);
+  --color-sun: var(--sun);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-body);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--cobalt);
+  color: var(--cobalt-ink);
+}
+
+/* Painel de leitura sobre a cena 3D */
+.glass {
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+}
+
+.kicker {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 14px;
+}
+.skip:focus {
+  top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes cue {
+  0%, 100% { transform: scaleX(0.3); }
+  50% { transform: scaleX(1); }
+}
+
+/* Fundo de entardecer quando não há WebGL ou o usuário pediu menos movimento */
+.dusk {
+  background: linear-gradient(180deg, #173a78 0%, #5f78b8 46%, #f0a46e 78%, #2a2f55 100%);
 }
