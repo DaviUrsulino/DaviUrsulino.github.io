@@ -57,8 +57,8 @@ function facadeTexture() {
   x.fillStyle = "#ebe6da";
   x.fillRect(0, 0, S, S);
   const g = x.createLinearGradient(0, 10, 0, 38);
-  g.addColorStop(0, "#8ea4bd");
-  g.addColorStop(1, "#5b7189");
+  g.addColorStop(0, "#a3b0ab");
+  g.addColorStop(1, "#68767a");
   x.fillStyle = g;
   x.fillRect(6, 10, 54, 28);
   x.fillStyle = "#e3ded2";
@@ -190,7 +190,7 @@ function waterMaterial(env: CityEnv, o: { color: string; amp: number; scale: num
           sky += uSunCol * (pow(sd, 260.0) * 4.0 + pow(sd, 40.0) * 0.1) * (1.0 - uNight * 0.95);
           // tom da água varia levemente (profundidade, algas)
           outgoingLight *= 0.92 + 0.16 * macro(vWP.xz).a * ${o.amp > 0.3 ? '1.0' : '0.0'};
-          outgoingLight = mix(outgoingLight, sky, clamp(fr * 0.95, 0.0, 1.0));
+          outgoingLight = mix(outgoingLight, sky, clamp(fr * 0.72, 0.0, 1.0));
         }
         #include <opaque_fragment>`,
       );
@@ -503,8 +503,8 @@ export function useCityMaterials() {
       road,
       treeNear: treeMaterial(env, "near"),
       treeFar: treeMaterial(env, "far"),
-      water: waterMaterial(env, { color: "#2b6078", amp: 0.7, scale: 0.35, key: "lake" }),
-      pool: waterMaterial(env, { color: "#2f6280", amp: 0.07, scale: 0.9, key: "pool" }),
+      water: waterMaterial(env, { color: "#3a6670", amp: 0.7, scale: 0.35, key: "lake" }),
+      pool: waterMaterial(env, { color: "#44666c", amp: 0.07, scale: 0.9, key: "pool" }),
       lamp: new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffd59a").multiplyScalar(3), transparent: true, opacity: 0, toneMapped: false }),
       beacon: new THREE.MeshStandardMaterial({ color: "#ff3b2f", emissive: new THREE.Color("#ff3b2f"), emissiveIntensity: 0, toneMapped: false }),
     };

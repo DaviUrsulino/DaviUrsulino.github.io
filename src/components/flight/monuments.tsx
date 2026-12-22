@@ -110,22 +110,28 @@ function Catedral({ m }: { m: CityMaterials }) {
   );
 }
 
-/* ---------- Museu Nacional: cúpula baixa e a rampa que abraça o volume ---------- */
+/* ---------- Museu Nacional: cúpula baixa, arco de entrada e duas rampas retas ---------- */
 function Museu({ m }: { m: CityMaterials }) {
-  const ramp = useMemo(() => {
-    const pts: THREE.Vector3[] = [];
-    for (let i = 0; i <= 40; i++) {
-      const a = -0.2 + (i / 40) * 1.6;
-      pts.push(new THREE.Vector3(Math.cos(a) * 4.25, 0.15 + (i / 40) * 1.15, Math.sin(a) * 4.25));
-    }
-    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.16, 6, false);
-  }, []);
   return (
     <Place k="museu">
       <mesh scale={[1, 0.66, 1]} material={m.concrete} castShadow receiveShadow>
         <sphereGeometry args={[4, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2]} />
       </mesh>
-      <mesh geometry={ramp} material={m.concrete} castShadow />
+      {/* arco de entrada, no lado do Eixo */}
+      <mesh position={[3.95, 0.05, 0]} rotation-y={Math.PI / 2} material={m.glassDark}>
+        <circleGeometry args={[0.8, 24, 0, Math.PI]} />
+      </mesh>
+      {/* rampa de descida, reta, até o chão */}
+      <mesh position={[6.7, 0.5, 0]} rotation-z={-0.16} material={m.concrete} castShadow receiveShadow>
+        <boxGeometry args={[6.2, 0.1, 0.6]} />
+      </mesh>
+      {/* passarela elevada, que sai da cúpula e termina no ar */}
+      <mesh position={[-5.7, 1.12, 0.4]} material={m.concrete} castShadow>
+        <boxGeometry args={[4.6, 0.1, 0.8]} />
+      </mesh>
+      <mesh position={[-7.9, 0.55, 0.4]} material={m.concrete} castShadow>
+        <boxGeometry args={[0.25, 1.1, 0.5]} />
+      </mesh>
       <mesh position={[0, 0.03, 0]} rotation-x={-Math.PI / 2} material={m.concreteDark}>
         <circleGeometry args={[4.6, 64]} />
       </mesh>
@@ -157,41 +163,74 @@ function Teatro({ m }: { m: CityMaterials }) {
   );
 }
 
-/* ---------- Torre de TV: tripé, mirante e mastro de treliça ---------- */
+/* ---------- Torre de TV: tripé de concreto, mirante largo com vidro e mastro de treliça ---------- */
 function TorreTV({ m }: { m: CityMaterials }) {
+  const lattice = useMemo(() => {
+    // treliça: 4 banzos que afinam, anéis a cada nível e diagonais em X em cada face
+    const y0 = 7.5, y1 = 20, n = 13, w0 = 0.72, w1 = 0.1;
+    const w = (i: number) => w0 + (w1 - w0) * (i / n);
+    const y = (i: number) => y0 + ((y1 - y0) * i) / n;
+    const c: number[] = [];
+    const seg = (a: number[], b: number[]) => c.push(...a, ...b);
+    const corners = (i: number) => [[-w(i), y(i), -w(i)], [w(i), y(i), -w(i)], [w(i), y(i), w(i)], [-w(i), y(i), w(i)]];
+    for (let i = 0; i <= n; i++) {
+      const q = corners(i);
+      for (let k = 0; k < 4; k++) seg(q[k], q[(k + 1) % 4]);
+      if (i < n) {
+        const r = corners(i + 1);
+        for (let k = 0; k < 4; k++) {
+          seg(q[k], r[k]);
+          seg(q[k], r[(k + 1) % 4]);
+          seg(q[(k + 1) % 4], r[k]);
+        }
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(c, 3));
+    return g;
+  }, []);
   return (
     <Place k="torre">
+      {/* três apoios de concreto que seguram o mirante */}
       {[0, 1, 2].map((i) => {
-        const a = (i * 2 * Math.PI) / 3;
+        const a = (i * 2 * Math.PI) / 3 + Math.PI / 6;
         return (
-          <mesh key={i} position={[Math.cos(a) * 1.4, 3.2, Math.sin(a) * 1.4]} rotation={[Math.sin(a) * 0.36, 0, -Math.cos(a) * 0.36]} material={m.concrete} castShadow>
-            <boxGeometry args={[0.32, 7, 0.32]} />
+          <mesh key={i} position={[Math.cos(a) * 1.35, 3.1, Math.sin(a) * 1.35]} rotation-y={-a} material={m.concrete} castShadow>
+            <boxGeometry args={[0.55, 6.2, 0.95]} />
           </mesh>
         );
       })}
-      <mesh position={[0, 6.6, 0]} material={m.concrete} castShadow>
-        <cylinderGeometry args={[1.25, 1.1, 0.7, 24]} />
+      {/* mirante: laje, faixa de vidro e cobertura */}
+      <mesh position={[0, 6.45, 0]} material={m.concreteDark} castShadow>
+        <boxGeometry args={[4.2, 0.5, 3.4]} />
       </mesh>
-      <mesh position={[0, 7.1, 0]} material={m.glassDark}>
-        <cylinderGeometry args={[1.15, 1.15, 0.4, 24]} />
+      <mesh position={[0, 6.98, 0]} material={m.glassMid}>
+        <boxGeometry args={[4.1, 0.56, 3.3]} />
       </mesh>
-      <mesh position={[0, 7.45, 0]} material={m.concrete}>
-        <cylinderGeometry args={[1.3, 1.3, 0.2, 24]} />
+      <mesh position={[0, 7.33, 0]} material={m.concrete} castShadow>
+        <boxGeometry args={[4.3, 0.16, 3.5]} />
       </mesh>
-      {/* mastro metálico afinando, com plataformas de antena */}
-      <mesh position={[0, 14.5, 0]} material={m.steel} castShadow>
-        <cylinderGeometry args={[0.18, 0.55, 14, 4]} />
+      {/* mastro: núcleo escuro + treliça de aço */}
+      <mesh position={[0, 13.75, 0]} material={m.glassDark}>
+        <cylinderGeometry args={[0.07, 0.2, 12.5, 6]} />
       </mesh>
-      {[10, 14, 18].map((y) => (
-        <mesh key={y} position={[0, y, 0]} material={m.steel}>
-          <cylinderGeometry args={[0.55 - (y - 8) * 0.03, 0.55 - (y - 8) * 0.03, 0.12, 4]} />
+      <lineSegments geometry={lattice}>
+        <lineBasicMaterial color="#6d737b" />
+      </lineSegments>
+      {[11, 15.5].map((y) => (
+        <mesh key={y} position={[0, y, 0]} material={m.steel} castShadow>
+          <boxGeometry args={[0.8 - (y - 8) * 0.04, 0.14, 0.8 - (y - 8) * 0.04]} />
         </mesh>
       ))}
-      <mesh position={[0, 22.4, 0]} material={m.steel}>
-        <cylinderGeometry args={[0.04, 0.07, 2.4, 6]} />
-      </mesh>
-      <mesh position={[0, 23.7, 0]} material={m.beacon}>
-        <sphereGeometry args={[0.12, 12, 8]} />
+      {/* antena listrada de vermelho e branco */}
+      {[0, 1, 2, 3].map((i) => (
+        <mesh key={i} position={[0, 20.3 + i * 0.6, 0]}>
+          <cylinderGeometry args={[0.05 - i * 0.008, 0.06 - i * 0.008, 0.6, 6]} />
+          <meshStandardMaterial color={i % 2 ? "#f1efe9" : "#d6402c"} roughness={0.6} />
+        </mesh>
+      ))}
+      <mesh position={[0, 22.9, 0]} material={m.beacon}>
+        <sphereGeometry args={[0.1, 12, 8]} />
       </mesh>
     </Place>
   );
@@ -338,8 +377,12 @@ function Itamaraty({ m }: { m: CityMaterials }) {
         <planeGeometry args={[14, 14]} />
       </mesh>
       <Pad w={20} mat={m.lawn} y={0.03} />
-      <mesh position={[0, 1.1, 0]} material={m.glassMid}>
+      <mesh position={[0, 1.1, 0]} material={m.glassDark}>
         <boxGeometry args={[7, 2, 7]} />
+      </mesh>
+      {/* "Meteoro", de Bruno Giorgi, no espelho d'água */}
+      <mesh position={[0, 0.5, side / 2 + 2.6]} material={m.concrete} castShadow>
+        <torusKnotGeometry args={[0.42, 0.15, 64, 10, 2, 3]} />
       </mesh>
       <mesh position={[0, 2.2, 0]} material={m.concrete} castShadow>
         <boxGeometry args={[side + 0.2, 0.22, side + 0.2]} />
@@ -384,7 +427,7 @@ function PonteJK({ m }: { m: CityMaterials }) {
       pts.push(new THREE.Vector3(-span / 2 + t * span, Math.sin(t * Math.PI) * h, (t - 0.5) * 2.6));
     }
     const curve = new THREE.CatmullRomCurve3(pts);
-    const arch = new THREE.TubeGeometry(curve, 72, 0.18, 8, false);
+    const arch = new THREE.TubeGeometry(curve, 72, 0.33, 8, false);
     // estais: do arco até a borda do tabuleiro
     const c: number[] = [];
     for (let i = 3; i < 46; i += 2) {
@@ -405,7 +448,7 @@ function PonteJK({ m }: { m: CityMaterials }) {
           <boxGeometry args={[p.r * 2.1, 0.02, 1.9]} />
         </mesh>
         {[-26, 0, 26].map((x) => (
-          <group key={x} position={[x, 0, 0]}>
+          <group key={x} position={[x, 0, 0]} scale={[1, 1, x === 0 ? -1 : 1]}>
             <mesh geometry={arch} material={m.steel} castShadow />
             <lineSegments geometry={cables}>
               <lineBasicMaterial color="#c9cfd8" transparent opacity={0.7} />
