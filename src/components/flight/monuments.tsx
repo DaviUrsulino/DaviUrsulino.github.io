@@ -18,6 +18,29 @@ function Place({ k, children, rotate = -AXIS }: { k: MonumentKey; children: Reac
   );
 }
 
+/** Caixa com UV em módulos de janela (3 m x 3,2 m), para a pele de vidro; topo e fundo usam o canto liso da textura. */
+function curtainBox(w: number, h: number, d: number) {
+  const g = new THREE.BoxGeometry(w, h, d);
+  const uv = g.attributes.uv;
+  const width = [d, d, 0, 0, w, w];
+  for (let f = 0; f < 6; f++)
+    for (let i = 0; i < 4; i++) {
+      const k = f * 4 + i;
+      if (f === 2 || f === 3) uv.setXY(k, 0.02, 0.02);
+      else uv.setXY(k, (uv.getX(k) * width[f]) / 0.3, (uv.getY(k) * h) / 0.32);
+    }
+  return g;
+}
+
+/** Gramado ou calçada sob um monumento (placa fina no chão). */
+function Pad({ x = 0, z = 0, w, d, y = 0.07, mat, round = false }: { x?: number; z?: number; w: number; d?: number; y?: number; mat: THREE.Material; round?: boolean }) {
+  return (
+    <mesh position={[x, y, z]} rotation-x={-Math.PI / 2} material={mat} receiveShadow>
+      {round ? <circleGeometry args={[w, 48]} /> : <planeGeometry args={[w, d ?? w]} />}
+    </mesh>
+  );
+}
+
 /** Coluna do Alvorada / Planalto: vela invertida, afinando no meio e abrindo nas pontas. */
 function sailColumn(h: number) {
   const s = new THREE.Shape();
@@ -51,6 +74,7 @@ function Catedral({ m }: { m: CityMaterials }) {
   }, []);
   return (
     <Place k="catedral">
+      <Pad w={9} round mat={m.lawn} />
       {Array.from({ length: 16 }, (_, i) => (
         <mesh key={i} geometry={rib} rotation-y={(i / 16) * Math.PI * 2} material={m.concrete} castShadow />
       ))}
@@ -193,7 +217,7 @@ function Rodoviaria({ m }: { m: CityMaterials }) {
           <boxGeometry args={[2.2, 0.25, 1.4]} />
         </mesh>
       ))}
-      <mesh position={[0, 0.55, 0]} material={m.glass}>
+      <mesh position={[0, 0.55, 0]} material={m.glassMid}>
         <boxGeometry args={[1.8, 0.7, 24]} />
       </mesh>
     </Place>
@@ -202,41 +226,51 @@ function Rodoviaria({ m }: { m: CityMaterials }) {
 
 /* ---------- Congresso: plataforma, torres gêmeas, cúpula do Senado e cuia da Câmara ---------- */
 function Congresso({ m }: { m: CityMaterials }) {
+  const tower = useMemo(() => curtainBox(2.6, 9.8, 0.9), []);
   return (
     <Place k="congresso">
       {/* espelho d'água a oeste, voltado para a Esplanada */}
       <mesh position={[-9, 0.08, 0]} rotation-x={-Math.PI / 2} material={m.pool}>
         <planeGeometry args={[6, 22]} />
       </mesh>
-      {/* plataforma longa, perpendicular ao eixo */}
+      <Pad x={-2} w={22} d={30} mat={m.concreteDark} y={0.05} />
+      {/* plataforma longa, perpendicular ao eixo, com o gramado do terraço por cima */}
       <mesh position={[0, 0.5, 0]} material={m.concrete} castShadow receiveShadow>
         <boxGeometry args={[7, 1, 22]} />
       </mesh>
+      <Pad x={0} w={6.4} d={21.4} y={1.012} mat={m.lawn} />
       <mesh position={[-4.6, 0.5, 0]} rotation-z={-0.2} material={m.concrete} receiveShadow>
         <boxGeometry args={[3, 0.12, 2.4]} />
       </mesh>
-      {/* torres gêmeas, ligadas por passarelas, um pouco a leste */}
+      {/* torres gêmeas (28 andares), ligadas por passarelas, um pouco a leste */}
       {[-0.75, 0.75].map((dz) => (
-        <mesh key={dz} position={[2.2, 5.9, dz]} material={m.concrete} castShadow>
-          <boxGeometry args={[2.6, 9.8, 0.9]} />
-        </mesh>
+        <mesh key={dz} position={[2.2, 5.9, dz]} geometry={tower} material={m.tower} castShadow />
       ))}
       {[6.5, 8.2].map((y) => (
         <mesh key={y} position={[2.2, y, 0]} material={m.concreteDark}>
           <boxGeometry args={[2.4, 0.5, 0.6]} />
         </mesh>
       ))}
-      {/* Senado: cúpula ao norte */}
+      {/* Senado: cúpula ao norte, com a faixa de vidro na base */}
       <mesh position={[-0.6, 1, -5.6]} scale={[1, 0.62, 1]} material={m.concrete} castShadow>
         <sphereGeometry args={[2, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2]} />
       </mesh>
-      {/* Câmara: cuia invertida ao sul, sobre pedestal */}
-      <mesh position={[-0.6, 1.45, 5.6]} material={m.concreteDark}>
+      <mesh position={[-0.6, 1.02, -5.6]} material={m.glassMid}>
+        <cylinderGeometry args={[2.02, 2.02, 0.16, 48, 1, true]} />
+      </mesh>
+      {/* Câmara: cuia invertida ao sul, sobre pedestal de vidro */}
+      <mesh position={[-0.6, 1.45, 5.6]} material={m.glassMid}>
         <cylinderGeometry args={[1.1, 1.3, 0.9, 32]} />
       </mesh>
       <mesh position={[-0.6, 2.75, 5.6]} scale={[1, 0.46, 1]} material={m.concrete} castShadow>
         <sphereGeometry args={[3.1, 48, 24, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]} />
       </mesh>
+      {/* antenas no topo das torres */}
+      {[-0.75, 0.75].map((dz) => (
+        <mesh key={dz} position={[2.2, 11.1, dz]} material={m.steel}>
+          <cylinderGeometry args={[0.012, 0.02, 1.2, 4]} />
+        </mesh>
+      ))}
     </Place>
   );
 }
@@ -246,6 +280,8 @@ function ColumnPalace({ k, length, depth, height, cols, m, pool = true }: { k: M
   const col = useMemo(() => sailColumn(height), [height]);
   return (
     <Place k={k}>
+      <Pad w={length + 8} d={depth + 9} x={0} z={pool ? 1.2 : 0} mat={m.lawn} />
+      <Pad w={length + 3} d={depth + 2.2} mat={m.concreteDark} y={0.09} />
       {pool && (
         <mesh position={[0, 0.05, depth / 2 + 1.6]} rotation-x={-Math.PI / 2} material={m.pool}>
           <planeGeometry args={[length + 2, 2.4]} />
@@ -254,11 +290,11 @@ function ColumnPalace({ k, length, depth, height, cols, m, pool = true }: { k: M
       <mesh position={[0, 0.1, 0]} material={m.concreteDark} receiveShadow>
         <boxGeometry args={[length + 0.6, 0.2, depth + 0.6]} />
       </mesh>
-      <mesh position={[0, height * 0.5, -0.3]} material={m.glassDark}>
+      <mesh position={[0, height * 0.5, -0.3]} material={m.glassMid}>
         <boxGeometry args={[length - 1, height * 0.82, depth - 1.2]} />
       </mesh>
       <mesh position={[0, height + 0.08, 0]} material={m.concrete} castShadow>
-        <boxGeometry args={[length, 0.16, depth]} />
+        <boxGeometry args={[length + 0.5, 0.16, depth + 0.5]} />
       </mesh>
       {[-1, 1].map((side) =>
         Array.from({ length: cols }, (_, i) => (
@@ -284,7 +320,8 @@ function Itamaraty({ m }: { m: CityMaterials }) {
       <mesh position={[0, 0.06, 0]} rotation-x={-Math.PI / 2} material={m.pool}>
         <planeGeometry args={[14, 14]} />
       </mesh>
-      <mesh position={[0, 1.1, 0]} material={m.glassDark}>
+      <Pad w={20} mat={m.lawn} y={0.03} />
+      <mesh position={[0, 1.1, 0]} material={m.glassMid}>
         <boxGeometry args={[7, 2, 7]} />
       </mesh>
       <mesh position={[0, 2.2, 0]} material={m.concrete} castShadow>
@@ -346,6 +383,9 @@ function PonteJK({ m }: { m: CityMaterials }) {
       <group position={[0, 1.4, 0]}>
         <mesh material={m.concrete} castShadow receiveShadow>
           <boxGeometry args={[p.r * 2.1, 0.3, 2.4]} />
+        </mesh>
+        <mesh position={[0, 0.16, 0]} material={m.asphalt} receiveShadow>
+          <boxGeometry args={[p.r * 2.1, 0.02, 1.9]} />
         </mesh>
         {[-26, 0, 26].map((x) => (
           <group key={x} position={[x, 0, 0]}>

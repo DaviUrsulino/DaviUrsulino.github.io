@@ -12,6 +12,8 @@ export const flight = {
   paused: false,
   /** Chuva: automática pelo ciclo, sempre ligada ou desligada. */
   rain: "auto" as "auto" | "on" | "off",
+  /** Medição ligada (?debug ou dev): a cena publica calls/triângulos em `stats`. */
+  debug: false,
 };
 
 export const DAY_SECONDS = 300;
@@ -37,5 +39,6 @@ export function rainOf(phase: number) {
 // Em desenvolvimento, ou com ?debug na URL: permite mudar hora e clima pelo console (testes visuais).
 // Expõe só o estado do ambiente; nada sensível.
 if (typeof window !== "undefined" && (process.env.NODE_ENV !== "production" || location.search.includes("debug"))) {
+  flight.debug = true;
   (window as unknown as { __flight: typeof flight }).__flight = flight;
 }

@@ -2,12 +2,13 @@
 /* eslint-disable react-hooks/immutability -- R3F: mutar câmera, luzes e materiais dentro de useFrame é o padrão do React Three Fiber (fora do ciclo de render do React). */
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { BrightnessContrast, Bloom, EffectComposer, HueSaturation, N8AO, SMAA, TiltShift2, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { PerformanceMonitor } from "@react-three/drei";
 import { ToneMappingMode } from "postprocessing";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CHAPTERS } from "@/content/chapters";
-import City, { useCityMaterials } from "./city";
+import City, { useCityMaterials, type CityEnv } from "./city";
 import { SHOTS } from "./world";
 import { DAY_SECONDS, flight, lightOf, rainOf } from "./state";
 import Rain from "./rain";
@@ -56,56 +57,54 @@ const tri = (arr: THREE.Color[], t: number, out: THREE.Color) =>
 
 const RAIN_GREY = new THREE.Color("#6b7385");
 
-function Sky({ time, wet }: { time: React.RefObject<number>; wet: React.RefObject<number> }) {
-  const u = useMemo(
-    () => ({
-      uTop: { value: new THREE.Color() },
-      uMid: { value: new THREE.Color() },
-      uLow: { value: new THREE.Color() },
-      uT: { value: 0 },
-      uCloud: { value: 0.35 },
-      uNight: { value: 0 },
-    }),
-    [],
-  );
-  useFrame((state) => {
+function Sky({ time, wet, env }: { time: React.RefObject<number>; wet: React.RefObject<number>; env: CityEnv }) {
+  const u = useMemo(() => ({ uTop: env.uTop, uMid: env.uMid, uLow: env.uLow, uT: env.uT, uSun: env.uSun, uNight: env.uNight, uCloud: { value: 0.35 } }), [env]);
+  useFrame(() => {
     const w = wet.current;
-    tri(SKY.top, time.current, u.uTop.value).lerp(RAIN_GREY, w * 0.55);
-    tri(SKY.mid, time.current, u.uMid.value).lerp(RAIN_GREY, w * 0.6);
-    tri(SKY.low, time.current, u.uLow.value).lerp(RAIN_GREY, w * 0.5);
-    u.uT.value = state.clock.elapsedTime;
+    tri(SKY.top, time.current, env.uTop.value).lerp(RAIN_GREY, w * 0.55);
+    tri(SKY.mid, time.current, env.uMid.value).lerp(RAIN_GREY, w * 0.6);
+    tri(SKY.low, time.current, env.uLow.value).lerp(RAIN_GREY, w * 0.5);
     u.uCloud.value = 0.32 + w * 0.6;
-    u.uNight.value = THREE.MathUtils.smoothstep(time.current, 0.6, 1);
   });
   return (
-    <mesh renderOrder={-1}>
-      <sphereGeometry args={[5000, 48, 24]} />
+    <mesh renderOrder={-1} frustumCulled={false}>
+      <sphereGeometry args={[5000, 32, 16]} />
       <shaderMaterial
         side={THREE.BackSide}
         depthWrite={false}
         fog={false}
         uniforms={u}
         vertexShader={`varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`}
-        fragmentShader={`uniform vec3 uTop,uMid,uLow; uniform float uT,uCloud,uNight; varying vec3 vP;
+        fragmentShader={`uniform vec3 uTop,uMid,uLow,uSun; uniform float uT,uCloud,uNight; varying vec3 vP;
           float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
           float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
             return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }
-          float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*n2(p); p*=2.03; a*=.5; } return v; }
+          float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<4;i++){ v+=a*n2(p); p*=2.03; a*=.5; } return v; }
           void main(){
-            float h=vP.y;
-            vec3 c=mix(uLow,uMid,smoothstep(-0.02,0.16,h)); c=mix(c,uTop,smoothstep(0.16,0.75,h));
+            vec3 dir = normalize(vP);
+            float h = dir.y;
+            // gradiente em três tons, com uma faixa de bruma colada no horizonte
+            vec3 c = mix(uLow, uMid, smoothstep(-0.02, 0.2, h));
+            c = mix(c, uTop, smoothstep(0.18, 0.8, h));
+            float sd = max(dot(dir, normalize(uSun)), 0.0);
+            vec3 sunTint = mix(vec3(1.0, 0.82, 0.58), vec3(1.0, 0.95, 0.85), smoothstep(0.0, 0.5, uSun.y));
+            float day = 1.0 - uNight;
+            // halo largo do sol, mais forte perto do horizonte, e o disco
+            c += sunTint * (pow(sd, 6.0) * 0.28 + pow(sd, 48.0) * 0.45) * day * (1.0 - smoothstep(0.0, 0.5, h) * 0.5);
+            c += sunTint * smoothstep(0.9993, 0.9998, sd) * 2.2 * day * step(0.0, h);
             // estrelas à noite
-            vec2 sp = floor(vP.xz / max(0.2, vP.y + 0.3) * 260.);
+            vec2 sp = floor(dir.xz / max(0.2, dir.y + 0.3) * 260.);
             float star = step(0.9975, h21(sp)) * uNight * smoothstep(0.05, 0.3, h);
             c += star * 0.9;
             // nuvens: plano projetado acima da câmera, derivando com o vento
             if (h > 0.0) {
-              vec2 q = vP.xz / (h + 0.12) * 1.6 + vec2(uT * 0.006, uT * 0.002);
+              vec2 q = dir.xz / (h + 0.12) * 1.6 + vec2(uT * 0.006, uT * 0.002);
               float d = fbm(q);
               float cover = smoothstep(1.0 - uCloud, 1.0 - uCloud + 0.28, d) * smoothstep(0.0, 0.18, h);
-              vec3 cloudLit = mix(uLow * 1.08, vec3(1.0), 0.35) * (1.0 - uNight * 0.8);
-              vec3 cloudShade = mix(uMid, uTop, 0.5) * 0.85;
-              c = mix(c, mix(cloudShade, cloudLit, smoothstep(0.4, 0.9, d)), cover * 0.85);
+              // base mais escura e topo iluminado na direção do sol
+              vec3 cloudLit = mix(uLow * 1.1, vec3(1.0), 0.45) * (1.0 - uNight * 0.8) + sunTint * pow(sd, 3.0) * 0.25 * day;
+              vec3 cloudShade = mix(uMid, uTop, 0.5) * 0.8;
+              c = mix(c, mix(cloudShade, cloudLit, smoothstep(0.38, 0.9, d)), cover * 0.88);
             }
             gl_FragColor=vec4(c,1.);
           }`}
@@ -114,12 +113,29 @@ function Sky({ time, wet }: { time: React.RefObject<number>; wet: React.RefObjec
   );
 }
 
-function World() {
+/** Medição para depuração: com ?debug (ou em dev) expõe chamadas e triângulos por quadro em __flight.stats. */
+function Stats() {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  useMemo(() => {
+    if (!flight.debug) return;
+    gl.info.autoReset = false;
+    (flight as unknown as { three: unknown }).three = { scene, gl };
+  }, [gl, scene]);
+  useFrame(() => {
+    if (!flight.debug) return;
+    const r = gl.info.render;
+    (flight as unknown as { stats: unknown }).stats = { calls: r.calls, triangles: r.triangles, geometries: gl.info.memory.geometries, textures: gl.info.memory.textures };
+    gl.info.reset();
+  }, -1);
+  return null;
+}
+
+function World({ shadowSize }: { shadowSize: number }) {
   const m = useCityMaterials();
-  // Água: brilho especular do céu sem renderizar a cidade duas vezes (o reflexo planar custava um quadro inteiro)
-  const water = useMemo(() => new THREE.MeshStandardMaterial({ color: "#3a6798", roughness: 0.22, metalness: 0.15 }), []);
   const path = useFlightPath();
-  const { camera, size } = useThree();
+  const { camera, size, gl } = useThree();
+  const frame = useRef(0);
   const fog = useRef<THREE.Fog>(null);
   const sun = useRef<THREE.DirectionalLight>(null);
   const hemi = useRef<THREE.HemisphereLight>(null);
@@ -129,6 +145,12 @@ function World() {
   const lookV = useRef(new THREE.Vector3());
   const p = useMemo(() => new THREE.Vector3(), []);
   const fogColor = useMemo(() => new THREE.Color(), []);
+
+  // Mudou a resolução do mapa de sombra: descarta o mapa antigo para o three criar outro
+  useEffect(() => {
+    const sh = sun.current?.shadow;
+    if (sh?.map) { sh.map.dispose(); sh.map = null; }
+  }, [shadowSize]);
 
 
   useFrame((state, dt) => {
@@ -172,13 +194,15 @@ function World() {
     }
     if (sun.current) {
       sun.current.intensity = THREE.MathUtils.lerp(3.2, 0.12, night) * (1 - wet.current * 0.6);
-      sun.current.color.setHSL(0.09, 0.8, THREE.MathUtils.lerp(0.86, 0.6, time.current));
+      sun.current.color.setHSL(0.085, THREE.MathUtils.lerp(0.45, 0.85, time.current), THREE.MathUtils.lerp(0.9, 0.62, time.current));
+      m.env.uSunCol.value.copy(sun.current.color);
       // A sombra acompanha o ponto para onde a câmera olha: frustum pequeno, sombra nítida na cidade inteira
       const tgt = lookV.current;
       const elev = THREE.MathUtils.lerp(0.9, 0.22, time.current);
       sun.current.position.set(tgt.x - 160 * Math.cos(elev), 160 * Math.sin(elev) + 20, tgt.z + 60);
       sun.current.target.position.set(tgt.x, 0, tgt.z);
       sun.current.target.updateMatrixWorld();
+      m.env.uSun.value.set(-Math.cos(elev) * 160, Math.sin(elev) * 160 + 20, 60).normalize();
       const span = THREE.MathUtils.clamp(camera.position.y * 1.4, 40, 260);
       const sc = sun.current.shadow.camera;
       if (sc.right !== span) {
@@ -186,24 +210,31 @@ function World() {
         sc.updateProjectionMatrix();
       }
     }
+    // Lá do alto a sombra mal aparece e custa quase um segundo quadro da cidade inteira: atualiza só de vez em quando
+    frame.current++;
+    const high = camera.position.y > 260;
+    gl.shadowMap.autoUpdate = !high;
+    if (high && frame.current % 24 === 0) gl.shadowMap.needsUpdate = true;
     if (hemi.current) hemi.current.intensity = THREE.MathUtils.lerp(1.15, 0.28, night);
     m.night.value = night;
     m.lamp.opacity = night;
     m.ground.roughness = 1 - wet.current * 0.45;
+    m.road.roughness = 0.9 - wet.current * 0.55;
+    m.env.uT.value = t;
     m.beacon.emissiveIntensity = 0.6 + night * 3 * (0.6 + 0.4 * Math.sin(t * 3));
   });
 
   return (
     <>
       <fog ref={fog} attach="fog" args={["#e8d2b4", 700, 3600]} />
-      <Sky time={time} wet={wet} />
-      <hemisphereLight ref={hemi} args={["#cfe0ff", "#7d6f55", 1.15]} />
+      <Sky time={time} wet={wet} env={m.env} />
+      <hemisphereLight ref={hemi} args={["#cfe0ff", "#6f6a58", 1.15]} />
       <directionalLight
         ref={sun}
         position={[-120, 140, 90]}
         intensity={3.2}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[shadowSize, shadowSize]}
         shadow-camera-left={-60}
         shadow-camera-right={60}
         shadow-camera-top={60}
@@ -212,26 +243,37 @@ function World() {
         shadow-bias={-0.0003}
         shadow-normalBias={0.04}
       />
-      <City
-        m={m}
-        water={(geo) => (
-          <mesh geometry={geo} material={water} />
-        )}
-      />
+      <City m={m} />
       <Rain amount={wet} />
     </>
   );
 }
 
-/** Pós-processamento: oclusão de ambiente tira o aspecto de massinha, bloom acende a noite. */
-function Post() {
+/**
+ * Níveis de qualidade: 2 = tudo; 1 = sem oclusão de ambiente; 0 = sem tilt-shift, bloom nem sombras, resolução menor.
+ * O PerformanceMonitor desce e sobe sozinho conforme o tempo de quadro do aparelho.
+ */
+type Tier = 0 | 1 | 2;
+const initialTier = (): Tier => {
+  if (typeof window === "undefined") return 2;
+  const q = new URLSearchParams(location.search).get("tier");
+  if (q === "0" || q === "1" || q === "2") return Number(q) as Tier;
+  const weak = matchMedia("(pointer: coarse)").matches || innerWidth < 760 || (navigator.hardwareConcurrency ?? 8) <= 4;
+  return weak ? 1 : 2;
+};
+
+/** Pós-processamento: oclusão de ambiente tira o aspecto de massinha, bloom acende a noite, correção de cor fecha o conjunto. */
+function Post({ tier }: { tier: Tier }) {
   const { size } = useThree();
-  const small = size.width < 760;
+  const wide = size.width >= 760;
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>
-      {small ? <></> : <N8AO aoRadius={6} distanceFalloff={1.2} intensity={2.4} halfRes quality="medium" />}
-      <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.2} intensity={0.9} />
+      {tier === 2 && wide ? <N8AO screenSpaceRadius aoRadius={30} distanceFalloff={0.25} intensity={2.2} halfRes quality="medium" /> : <></>}
+      {tier >= 1 ? <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.2} intensity={0.9} /> : <></>}
+      {tier >= 1 && wide ? <TiltShift2 blur={0.15} taper={0.6} start={[0.5, 0.45]} end={[0.5, 0.95]} samples={8} /> : <></>}
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      <HueSaturation saturation={-0.06} />
+      <BrightnessContrast brightness={0.0} contrast={0.07} />
       <SMAA />
       <Vignette offset={0.3} darkness={0.45} />
     </EffectComposer>
@@ -239,16 +281,34 @@ function Post() {
 }
 
 export default function FlightScene() {
+  const [tier, setTier] = useState<Tier>(initialTier);
+  const locked = useMemo(() => typeof window !== "undefined" && new URLSearchParams(location.search).has("tier"), []);
+  const small = typeof window !== "undefined" && innerWidth < 760;
+  // Nos primeiros segundos o quadro cai por causa de compilação de shaders e download da cidade: não conta como aparelho lento
+  const born = useRef(0);
+  useEffect(() => { born.current = performance.now(); }, []);
+  const settled = () => performance.now() - born.current > 7000;
   return (
     <Canvas
-      shadows
-      dpr={[1, 1.25]}
+      shadows={tier > 0}
+      dpr={tier === 2 ? [1, 1.25] : tier === 1 ? 1 : 0.8}
       gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.NoToneMapping }}
       camera={{ position: SHOTS.inicio.pos, fov: 40, near: 0.5, far: 12000 }}
       frameloop="always"
     >
-      <World />
-      <Post />
+      {!locked && (
+        <PerformanceMonitor
+          ms={250}
+          iterations={6}
+          bounds={(refreshrate) => (refreshrate > 90 ? [50, 90] : [40, 58])}
+          flipflops={2}
+          onDecline={() => settled() && setTier((t) => Math.max(0, t - 1) as Tier)}
+          onIncline={() => settled() && setTier((t) => Math.min(initialTier() === 2 ? 2 : 1, t + 1) as Tier)}
+        />
+      )}
+      <World shadowSize={small || tier < 2 ? 1024 : 2048} />
+      <Stats />
+      <Post tier={tier} />
     </Canvas>
   );
 }

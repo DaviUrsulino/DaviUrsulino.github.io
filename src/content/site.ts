@@ -14,8 +14,8 @@ export const AREAS: Area[] = [
 /** "Comece por aqui": três projetos e o motivo de ver cada um. */
 export const START: { slug: string; why: L }[] = [
   { slug: "podcut", why: { pt: "SaaS completo em produção: fila, IA, visão computacional e pagamento.", en: "A full SaaS in production: queue, AI, computer vision and payments." } },
-  { slug: "arquivo-sombrio", why: { pt: "Um pipeline que produz vídeo sozinho, todo dia, em vários estilos.", en: "A pipeline that produces video on its own, every day, in many styles." } },
-  { slug: "bicho-solto", why: { pt: "Jogo 3D com física e testes automatizados, inclusive visuais.", en: "A 3D game with physics and automated tests, visual ones included." } },
+  { slug: "fabrika", why: { pt: "Portal multi-cliente com IA de vídeo, 13 ADRs e auditorias de segurança e acessibilidade.", en: "A multi-client AI video portal with 13 ADRs and security and accessibility audits." } },
+  { slug: "desilenciar", why: { pt: "Produto no ar que processa tudo no navegador, sem enviar o arquivo a servidor.", en: "A live product that processes everything in the browser, never uploading the file." } },
 ];
 
 /** Conceitos do caderno acadêmico (Obsidian), curados à mão. */
@@ -93,8 +93,8 @@ export const UI = {
   seeProject: { pt: "Ver o projeto inteiro", en: "See the full project" },
   moreTitle: { pt: "Outros projetos", en: "More projects" },
   moreLede: {
-    pt: "Menos vistosos, mesma engenharia: um que lê editais com IA, dois que acham clientes sozinhos e um que produz conteúdo em série.",
-    en: "Less flashy, same engineering: one reads exam notices with AI, two find clients on their own, one produces content in batches.",
+    pt: "Menos vistosos, mesma engenharia: um estúdio de vídeo com portões de qualidade, um que lê editais com IA, dois que acham clientes sozinhos e um jogo pronto para lançar.",
+    en: "Less flashy, same engineering: a video studio with quality gates, one that reads exam notices with AI, two that find clients on their own and a game ready to launch.",
   },
   academicTitle: { pt: "Na universidade", en: "At university" },
   academicLede: {

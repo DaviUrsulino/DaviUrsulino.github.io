@@ -44,9 +44,9 @@ Davi não tem portfólio. Portfólios comuns são lista de cards com print e lin
 ## Projetos
 Fonte: GitHub do Davi + orgs. Excluídos: MD2, BMVC, Petshop, Atividade-Senai.
 
-Final (13 projetos, todos com página própria e pipeline):
+Final (15 projetos, todos com página própria e pipeline):
 - Em destaque no voo, um monumento cada: Arquivo Sombrio, Bicho Solto, Podcut, Desilenciar, Editor Viral, Pixel Guerra.
-- Ponte JK: Concurseiro DF, Prospector de Leads, Vitral, Máquina de Conteúdo.
+- Ponte JK: Estúdio Dark, Concurseiro DF, Prospector de Leads, Vitral, Pixel Guerra. Fabrika é destaque no Alvorada.
 - UnB: DoaNet, InfoSchool, Operia.
 - Fora: persona-venda-pipeline e gustavo-cerbasi (dado de cliente/terceiro), ETS-ia e E-Commerce-Gamer (sem conteúdo), angular-crud-api (exercício).
 

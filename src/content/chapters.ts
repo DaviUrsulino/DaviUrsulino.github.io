@@ -22,7 +22,7 @@ export const CHAPTERS: Chapter[] = [
   { id: "podcut", kind: "project", slug: "podcut", side: "left", monument: { pt: "Esplanada dos Ministérios", en: "Ministries Esplanade" } },
   { id: "desilenciar", kind: "project", slug: "desilenciar", side: "right", monument: { pt: "Itamaraty", en: "Itamaraty Palace" } },
   { id: "editor-viral", kind: "project", slug: "editor-viral", side: "left", monument: { pt: "Congresso Nacional", en: "National Congress" } },
-  { id: "pixel-guerra", kind: "project", slug: "pixel-guerra", side: "right", monument: { pt: "Palácio da Alvorada", en: "Alvorada Palace" } },
+  { id: "fabrika", kind: "project", slug: "fabrika", side: "right", monument: { pt: "Palácio da Alvorada", en: "Alvorada Palace" } },
   { id: "mais", kind: "more", side: "left", monument: { pt: "Ponte JK", en: "JK Bridge" } },
   { id: "unb", kind: "academic", side: "right", monument: { pt: "UnB", en: "UnB" } },
   { id: "noite", kind: "contact", side: "left", monument: { pt: "Vista do alto", en: "View from above" } },

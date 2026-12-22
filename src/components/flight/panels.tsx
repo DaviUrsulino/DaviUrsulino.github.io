@@ -19,8 +19,8 @@ function Monument({ c, lang, n }: { c: Chapter; lang: Locale; n: number }) {
 
 export function HeroPanel({ lang }: { lang: Locale }) {
   return (
-    <div className="max-w-[min(760px,92vw)]">
-      <h1 className={`text-[clamp(64px,11vw,184px)] leading-[0.84]`}>Davi Ursulino</h1>
+    <div className="max-w-[min(1100px,92vw)]">
+      <h1 className={`text-[clamp(56px,min(10vw,15svh),160px)] leading-[0.86] sm:whitespace-nowrap`}>Davi Ursulino</h1>
       <p className={`${display} mt-6 max-w-[22ch] text-[clamp(24px,2.8vw,40px)] font-normal leading-[1.08] tracking-[-0.025em]`}>
         {t(UI.heroLine, lang)}
       </p>
@@ -214,7 +214,7 @@ export function MorePanel({ c, lang, n }: { c: Chapter; lang: Locale; n: number 
       <Monument c={c} lang={lang} n={n} />
       <h2 className="mt-3 text-[clamp(40px,5vw,72px)] leading-[0.9]">{t(UI.moreTitle, lang)}</h2>
       <p className="mt-4 max-w-[46ch] text-ink-2">{t(UI.moreLede, lang)}</p>
-      <ProjectRows slugs={["fabrika", "estudio-dark", "concurseiro-df", "prospector-leads", "vitral"]} lang={lang} />
+      <ProjectRows slugs={["estudio-dark", "concurseiro-df", "prospector-leads", "vitral", "pixel-guerra"]} lang={lang} />
     </div>
   );
 }
