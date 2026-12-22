@@ -480,18 +480,18 @@ export function useCityMaterials() {
       concrete: new THREE.MeshStandardMaterial({ color: "#f2eee6", roughness: 0.55, metalness: 0.02 }),
       concreteDark: new THREE.MeshStandardMaterial({ color: "#cdc7ba", roughness: 0.8 }),
       steel: new THREE.MeshStandardMaterial({ color: "#dfe3e8", roughness: 0.42, metalness: 0.2 }),
-      glass: new THREE.MeshStandardMaterial({ color: "#6f93c2", roughness: 0.08, metalness: 0.15, transparent: true, opacity: 0.6 }),
+      glass: new THREE.MeshStandardMaterial({ color: "#86a9a6", roughness: 0.08, metalness: 0.15, transparent: true, opacity: 0.55 }),
       glassDark: new THREE.MeshStandardMaterial({ color: "#26364d", roughness: 0.1, metalness: 0.6 }),
       // vidro claro que reflete o céu: fachadas térreas dos palácios
       glassMid: (() => {
-        const g = new THREE.MeshStandardMaterial({ color: "#5d7a99", roughness: 0.12, metalness: 0.2 });
+        const g = new THREE.MeshStandardMaterial({ color: "#b6c3bf", roughness: 0.14, metalness: 0.1 });
         g.customProgramCacheKey = () => "glassMid";
         g.onBeforeCompile = (sh: Shader) => {
           sh.uniforms.uSky = env.uMid;
           sh.fragmentShader = sh.fragmentShader
             .replace("#include <common>", "#include <common>\nuniform vec3 uSky;")
             .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-            totalEmissiveRadiance += uSky * (0.08 + 0.6 * pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 3.0));`);
+            totalEmissiveRadiance += uSky * (0.05 + 0.32 * pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 3.0));`);
         };
         return g;
       })(),

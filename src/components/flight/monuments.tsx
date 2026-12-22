@@ -68,7 +68,7 @@ function Catedral({ m }: { m: CityMaterials }) {
       new THREE.Vector3(1.55, 4.0, 0),
       new THREE.Vector3(1.85, 4.25, 0),
     ]);
-    const rib = new THREE.TubeGeometry(curve, 48, 0.13, 8, false);
+    const rib = new THREE.TubeGeometry(curve, 48, 0.17, 8, false);
     const pts = [[2.85, 0], [1.65, 1.3], [0.9, 2.6], [1.0, 3.4], [1.5, 4.0], [1.78, 4.2]].map(([x, y]) => new THREE.Vector2(x, y));
     return { rib, glass: new THREE.LatheGeometry(pts, 48) };
   }, []);
@@ -79,6 +79,16 @@ function Catedral({ m }: { m: CityMaterials }) {
         <mesh key={i} geometry={rib} rotation-y={(i / 16) * Math.PI * 2} material={m.concrete} castShadow />
       ))}
       <mesh geometry={glass} material={m.glass} />
+      {/* Coroa: anel de concreto onde os pilares se encontram, e a cruz */}
+      <mesh position={[0, 4.22, 0]} rotation-x={Math.PI / 2} material={m.concrete} castShadow>
+        <torusGeometry args={[1.82, 0.07, 8, 48]} />
+      </mesh>
+      <mesh position={[0, 4.75, 0]} material={m.steel}>
+        <boxGeometry args={[0.04, 1.0, 0.04]} />
+      </mesh>
+      <mesh position={[0, 4.95, 0]} material={m.steel}>
+        <boxGeometry args={[0.4, 0.04, 0.04]} />
+      </mesh>
       <mesh position={[0, 0.06, 0]} rotation-x={-Math.PI / 2} material={m.pool}>
         <ringGeometry args={[3.15, 4.6, 64]} />
       </mesh>
@@ -276,7 +286,7 @@ function Congresso({ m }: { m: CityMaterials }) {
 }
 
 /* ---------- Palácios de colunas: Alvorada e Planalto ---------- */
-function ColumnPalace({ k, length, depth, height, cols, m, pool = true }: { k: MonumentKey; length: number; depth: number; height: number; cols: number; m: CityMaterials; pool?: boolean }) {
+function ColumnPalace({ k, length, depth, height, cols, m, pool = true, chapel = false }: { k: MonumentKey; length: number; depth: number; height: number; cols: number; m: CityMaterials; pool?: boolean; chapel?: boolean }) {
   const col = useMemo(() => sailColumn(height), [height]);
   return (
     <Place k={k}>
@@ -296,6 +306,13 @@ function ColumnPalace({ k, length, depth, height, cols, m, pool = true }: { k: M
       <mesh position={[0, height + 0.08, 0]} material={m.concrete} castShadow>
         <boxGeometry args={[length + 0.5, 0.16, depth + 0.5]} />
       </mesh>
+      {chapel && (
+        /* Capela do Alvorada: parede curva branca, mais alta que o palácio, no canto oeste */
+        <mesh position={[-length / 2 - 0.4, height * 0.78, -depth / 2 - 0.1]} rotation-y={Math.PI * 0.5} castShadow>
+          <cylinderGeometry args={[1.5, 1.5, height * 1.56, 28, 1, true, 0, Math.PI * 1.15]} />
+          <meshStandardMaterial color="#f2eee6" roughness={0.6} side={THREE.DoubleSide} />
+        </mesh>
+      )}
       {[-1, 1].map((side) =>
         Array.from({ length: cols }, (_, i) => (
           <mesh key={`${side}-${i}`} geometry={col} position={[-length / 2 + 0.4 + (i * (length - 0.8)) / (cols - 1), 0.2, (side * depth) / 2]} material={m.concrete} castShadow />
@@ -437,7 +454,7 @@ export default function Monuments({ m }: { m: CityMaterials }) {
       <Congresso m={m} />
       <ColumnPalace k="planalto" length={10} depth={4.2} height={1.6} cols={9} m={m} pool={false} />
       <ColumnPalace k="stf" length={6.5} depth={3} height={1.4} cols={7} m={m} pool={false} />
-      <ColumnPalace k="alvorada" length={12} depth={3.6} height={1.5} cols={11} m={m} />
+      <ColumnPalace k="alvorada" length={12} depth={3.6} height={1.5} cols={11} m={m} chapel />
       <Panteao m={m} />
       <PonteJK m={m} />
       <UnB m={m} />
