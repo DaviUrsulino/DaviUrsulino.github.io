@@ -17,6 +17,9 @@ export default function SiteFooter({ lang }: { lang: Locale }) {
         <a href={`mailto:${CONTACT.email}`} className="inline-flex min-h-[48px] items-center rounded-full bg-sun px-6 text-[17px] font-semibold text-paper hover:brightness-110">
           {t(UI.sendEmail, lang)} →
         </a>
+        <a href={CONTACT.cv} download className="inline-flex min-h-[48px] items-center rounded-full border border-ink/30 px-6 text-[17px] font-semibold hover:border-sun hover:text-sun">
+          {t(UI.downloadCv, lang)} ↓
+        </a>
         <a href={`mailto:${CONTACT.email}`} className="break-all font-[family-name:var(--font-display)] text-[clamp(18px,2vw,26px)] font-semibold tracking-[-0.02em] text-ink underline decoration-ink/30 underline-offset-[0.22em] hover:text-sun">
           {CONTACT.email}
         </a>

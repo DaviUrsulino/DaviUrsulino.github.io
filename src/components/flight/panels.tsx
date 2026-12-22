@@ -26,7 +26,12 @@ export function HeroPanel({ lang }: { lang: Locale }) {
       </p>
       <p className="mt-6 max-w-[48ch] text-[18px] text-ink-2">{t(UI.heroSub, lang)}</p>
       <p className="mt-3 max-w-[48ch] text-[16px] text-ink">{t(UI.proof, lang)}</p>
-      <p className="mt-5 flex gap-5 text-[15px] font-medium">
+      <p className="mt-6">
+        <a href={CONTACT.cv} download className="inline-flex min-h-[44px] items-center rounded-full bg-sun px-5 text-[15px] font-semibold text-paper hover:brightness-110">
+          {t(UI.downloadCv, lang)} ↓
+        </a>
+      </p>
+      <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[15px] font-medium">
         <a href={CONTACT.github} target="_blank" rel="noopener noreferrer" className="underline decoration-ink/30 underline-offset-4 hover:text-cobalt">GitHub ↗</a>
         <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer" className="underline decoration-ink/30 underline-offset-4 hover:text-cobalt">LinkedIn ↗</a>
         <a href="#contato" className="underline decoration-ink/30 underline-offset-4 hover:text-cobalt">{t(UI.contact, lang)}</a>
@@ -209,7 +214,7 @@ export function MorePanel({ c, lang, n }: { c: Chapter; lang: Locale; n: number 
       <Monument c={c} lang={lang} n={n} />
       <h2 className="mt-3 text-[clamp(40px,5vw,72px)] leading-[0.9]">{t(UI.moreTitle, lang)}</h2>
       <p className="mt-4 max-w-[46ch] text-ink-2">{t(UI.moreLede, lang)}</p>
-      <ProjectRows slugs={["concurseiro-df", "prospector-leads", "vitral", "maquina-conteudo"]} lang={lang} />
+      <ProjectRows slugs={["fabrika", "estudio-dark", "concurseiro-df", "prospector-leads", "vitral"]} lang={lang} />
     </div>
   );
 }

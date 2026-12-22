@@ -1,4 +1,7 @@
 import type { Area, L, Note } from "./types";
+import { PROJECTS } from "./projects";
+
+const N = PROJECTS.length;
 
 export const AREAS: Area[] = [
   { id: "ia-video", name: { pt: "IA & Vídeo", en: "AI & Video" }, blurb: { pt: "Pipelines que produzem e editam mídia sozinhos.", en: "Pipelines that produce and edit media on their own." } },
@@ -68,8 +71,9 @@ export const UI = {
     pt: "Aberto a estágio e vaga júnior. Para negócios: me conta o processo manual que está tomando seu tempo e eu respondo com um caminho para automatizar.",
     en: "Open to internships and junior roles. For businesses: tell me the manual process eating your time and I will reply with a way to automate it.",
   },
+  downloadCv: { pt: "Baixar currículo (PDF)", en: "Download résumé (PDF, Portuguese)" },
   sendEmail: { pt: "Mandar e-mail", en: "Send an email" },
-  allProjectsToggle: { pt: "Ver os 13 projetos por área", en: "See all 13 projects by area" },
+  allProjectsToggle: { pt: `Ver os ${N} projetos por área`, en: `See all ${N} projects by area` },
   privateCode: { pt: "Código em repositório privado da empresa.", en: "Code lives in a private company repository." },
   proof: {
     pt: "Hoje: estagiário de tecnologia na Viva Voz, onde construí o Podcut, um SaaS em produção.",
@@ -82,8 +86,8 @@ export const UI = {
   languages: { pt: "Idiomas", en: "Languages" },
   hubTitle: { pt: "Comece por aqui", en: "Start here" },
   hubLede: {
-    pt: "Três projetos que mostram bem como eu trabalho. Ou abra a lista e escolha qualquer um dos 13.",
-    en: "Three projects that show well how I work. Or open the list and pick any of the 13.",
+    pt: `Três projetos que mostram bem como eu trabalho. Ou abra a lista e escolha qualquer um dos ${N}.`,
+    en: `Three projects that show well how I work. Or open the list and pick any of the ${N}.`,
   },
   keepFlying: { pt: "Continuar o voo", en: "Keep flying" },
   seeProject: { pt: "Ver o projeto inteiro", en: "See the full project" },
@@ -106,6 +110,7 @@ export const UI = {
 
 export const CONTACT = {
   email: "daviursulinodeoliveira@gmail.com",
+  cv: "/cv/Davi-Ursulino-CV.pdf",
   github: "https://github.com/DaviUrsulino",
   linkedin: "https://www.linkedin.com/in/daviursulino/",
   instagram: "https://www.instagram.com/ursulino.ia/",

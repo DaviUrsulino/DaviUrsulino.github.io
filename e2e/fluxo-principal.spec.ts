@@ -1,3 +1,4 @@
+import { PROJECTS } from "../src/content/projects";
 import { expect, test } from "@playwright/test";
 
 test("visitante começa por um destaque, segue o próximo caminho, volta ao mapa e troca de idioma", async ({ page }, info) => {
@@ -32,7 +33,7 @@ test("visitante começa por um destaque, segue o próximo caminho, volta ao mapa
 test("todo projeto do índice abre sem erro", async ({ page }) => {
   await page.goto("/pt/#projetos");
   const links = await page.locator("#projetos a").evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).getAttribute("href")!));
-  expect(links.length).toBe(13);
+  expect(links.length).toBe(PROJECTS.length);
   for (const l of links) {
     const r = await page.goto(l);
     expect(r?.status(), l).toBe(200);
