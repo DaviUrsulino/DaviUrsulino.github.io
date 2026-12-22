@@ -19,10 +19,15 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
+  const title = `Davi Ursulino · ${t(UI.role, lang)}`;
+  const description = t(UI.heroSub, lang);
   return {
-    title: { default: `Davi Ursulino · ${t(UI.role, lang)}`, template: "%s · Davi Ursulino" },
-    description: t(UI.heroSub, lang),
-    alternates: { languages: { "pt-BR": "/pt/", en: "/en/" } },
+    metadataBase: new URL("https://daviursulino.github.io"),
+    title: { default: title, template: "%s · Davi Ursulino" },
+    description,
+    alternates: { canonical: `/${lang}/`, languages: { "pt-BR": "/pt/", en: "/en/" } },
+    openGraph: { type: "website", siteName: "Davi Ursulino", title, description, url: `/${lang}/`, locale: lang === "pt" ? "pt_BR" : "en_US" },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
