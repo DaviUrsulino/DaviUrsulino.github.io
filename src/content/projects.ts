@@ -17,7 +17,7 @@ export const PROJECTS: Project[] = [
     form: "tower",
     context: { pt: "Projeto autoral", en: "Personal project" },
     role: { pt: "Ideia, arquitetura e código", en: "Idea, architecture and code" },
-    status: { pt: "Em produção, publicando", en: "Live, publishing" },
+    status: { pt: "Pipeline concluído, canal pausado", en: "Pipeline finished, channel paused" },
     tagline: {
       pt: "Um estúdio de vídeo curto que produz sozinho, em vários canais e estilos.",
       en: "A short-video studio that produces on its own, across channels and styles.",
