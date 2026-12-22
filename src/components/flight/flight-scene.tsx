@@ -12,8 +12,11 @@ import City, { useCityMaterials, type CityEnv } from "./city";
 import { SHOTS } from "./world";
 import { DAY_SECONDS, flight, lightOf, rainOf } from "./state";
 import Rain from "./rain";
+import PhotoTiles, { GOOGLE_TILES_KEY } from "./photo-tiles";
 
 const N = CHAPTERS.length;
+/** Hora fixa do modo foto: fim de tarde claro. */
+const PHOTO_PHASE = 0.12;
 /** Lado do texto por capítulo: o enquadramento empurra o monumento para o lado oposto. */
 const SIDE = CHAPTERS.map((c) => (c.kind === "hero" || c.kind === "contact" ? 0 : c.side === "left" ? -1 : 1));
 const UP = new THREE.Vector3(0, 1, 0);
@@ -131,7 +134,7 @@ function Stats() {
   return null;
 }
 
-function World({ shadowSize }: { shadowSize: number }) {
+function World({ shadowSize, photo, onPhotoFail }: { shadowSize: number; photo: boolean; onPhotoFail: () => void }) {
   const m = useCityMaterials();
   const path = useFlightPath();
   const { camera, size, gl } = useThree();
@@ -182,7 +185,8 @@ function World({ shadowSize }: { shadowSize: number }) {
     if (cam.fov !== fov || Math.abs(cam.near - near) > near * 0.15) { cam.fov = fov; cam.near = near; cam.updateProjectionMatrix(); }
 
     // Relógio do ambiente: um dia inteiro a cada DAY_SECONDS, independente do scroll
-    if (!flight.paused && !flight.reduce) flight.phase = (flight.phase + dt / DAY_SECONDS) % 1;
+    if (photo) flight.phase = PHOTO_PHASE; // a foto é de dia: sem ciclo, sem chuva
+    else if (!flight.paused && !flight.reduce) flight.phase = (flight.phase + dt / DAY_SECONDS) % 1;
     time.current = lightOf(flight.phase);
     wet.current += (rainOf(flight.phase) - wet.current) * Math.min(1, dt * 0.8);
     const night = THREE.MathUtils.smoothstep(time.current, 0.62, 0.95);
@@ -193,7 +197,7 @@ function World({ shadowSize }: { shadowSize: number }) {
       fog.current.far = THREE.MathUtils.lerp(3600, 900, wet.current);
     }
     if (sun.current) {
-      sun.current.intensity = THREE.MathUtils.lerp(3.2, 0.12, night) * (1 - wet.current * 0.6);
+      sun.current.intensity = photo ? 0.5 : THREE.MathUtils.lerp(3.2, 0.12, night) * (1 - wet.current * 0.6);
       sun.current.color.setHSL(0.085, THREE.MathUtils.lerp(0.45, 0.85, time.current), THREE.MathUtils.lerp(0.9, 0.62, time.current));
       m.env.uSunCol.value.copy(sun.current.color);
       // A sombra acompanha o ponto para onde a câmera olha: frustum pequeno, sombra nítida na cidade inteira
@@ -215,7 +219,7 @@ function World({ shadowSize }: { shadowSize: number }) {
     const high = camera.position.y > 260;
     gl.shadowMap.autoUpdate = !high;
     if (high && frame.current % 24 === 0) gl.shadowMap.needsUpdate = true;
-    if (hemi.current) hemi.current.intensity = THREE.MathUtils.lerp(1.15, 0.28, night);
+    if (hemi.current) hemi.current.intensity = photo ? 1.05 : THREE.MathUtils.lerp(1.15, 0.28, night);
     m.night.value = night;
     m.lamp.opacity = night;
     m.ground.roughness = 1 - wet.current * 0.45;
@@ -243,8 +247,7 @@ function World({ shadowSize }: { shadowSize: number }) {
         shadow-bias={-0.0003}
         shadow-normalBias={0.04}
       />
-      <City m={m} />
-      <Rain amount={wet} />
+      {photo ? <PhotoTiles onFail={onPhotoFail} coarse={size.width < 760} /> : <><City m={m} /><Rain amount={wet} /></>}
     </>
   );
 }
@@ -282,6 +285,10 @@ function Post({ tier }: { tier: Tier }) {
 
 export default function FlightScene() {
   const [tier, setTier] = useState<Tier>(initialTier);
+  // Foto real quando há chave; qualquer falha (domínio, cota, rede) devolve a maquete
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const photo = GOOGLE_TILES_KEY !== "" && !photoFailed;
+  useEffect(() => { flight.photo = photo; }, [photo]);
   const locked = useMemo(() => typeof window !== "undefined" && new URLSearchParams(location.search).has("tier"), []);
   const small = typeof window !== "undefined" && innerWidth < 760;
   // Nos primeiros segundos o quadro cai por causa de compilação de shaders e download da cidade: não conta como aparelho lento
@@ -306,7 +313,7 @@ export default function FlightScene() {
           onIncline={() => settled() && setTier((t) => Math.min(initialTier() === 2 ? 2 : 1, t + 1) as Tier)}
         />
       )}
-      <World shadowSize={small || tier < 2 ? 1024 : 2048} />
+      <World shadowSize={small || tier < 2 ? 1024 : 2048} photo={photo} onPhotoFail={() => setPhotoFailed(true)} />
       <Stats />
       <Post tier={tier} />
     </Canvas>

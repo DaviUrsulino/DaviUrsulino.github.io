@@ -27,6 +27,7 @@ export default function AmbientControls({ lang }: { lang: Locale }) {
     const id = setInterval(() => tick((n) => n + 1), 1000);
     return () => clearInterval(id);
   }, []);
+  if (flight.photo) return null;
   const btn = "min-h-[40px] rounded-full border border-rule px-3 hover:border-cobalt hover:text-cobalt";
   return (
     <div role="group" aria-label={t({ pt: "Ambiente", en: "Ambience" }, lang)} className="glass fixed bottom-4 left-[clamp(12px,3vw,40px)] z-30 hidden items-center gap-2 rounded-full py-1.5 pl-4 pr-1.5 text-[13px] font-medium sm:flex">

@@ -12,6 +12,8 @@ export const flight = {
   paused: false,
   /** Chuva: automática pelo ciclo, sempre ligada ou desligada. */
   rain: "auto" as "auto" | "on" | "off",
+  /** Modo foto: Google 3D Tiles no lugar da maquete (sem ciclo de dia nem chuva). */
+  photo: false,
   /** Medição ligada (?debug ou dev): a cena publica calls/triângulos em `stats`. */
   debug: false,
 };

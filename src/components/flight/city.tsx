@@ -330,13 +330,13 @@ export function useCityMaterials() {
             // variação larga de tom pela cidade (poluição, tinta, idade) e de um prédio para o outro
             diffuseColor.rgb *= 0.9 + 0.2 * macro(vWP.xz).a;
             diffuseColor.rgb *= 0.88 + 0.24 * vB.y;
-            // torres comerciais (acima de ~7 andares) viram pele de vidro: azul, verde, grafite ou bronze
+            // poucas torres comerciais (acima de ~7 andares) viram pele de vidro: cinza-esverdeado, grafite ou bronze (Brasília é concreto claro, não vidro azul)
             float tall = step(2.0, vB.z * 12.0);
-            float glassy = tall * step(vB.x, 0.5);
+            float glassy = tall * step(vB.x, 0.18);
             vec2 f0 = fract(vMapUv);
             float gm = step(0.03, f0.x) * step(f0.x, 0.97) * step(0.1, f0.y) * step(f0.y, 0.9) * glassy;
-            vec3 gc = vec3(0.07, 0.13, 0.2);
-            gc = mix(gc, vec3(0.08, 0.15, 0.13), step(0.25, vB.y));
+            vec3 gc = vec3(0.1, 0.12, 0.12);
+            gc = mix(gc, vec3(0.09, 0.11, 0.1), step(0.25, vB.y));
             gc = mix(gc, vec3(0.1, 0.11, 0.13), step(0.5, vB.y));
             gc = mix(gc, vec3(0.17, 0.12, 0.08), step(0.75, vB.y));
             gc *= 0.75 + 0.7 * nv(vec2(floor(vMapUv.x * 0.5), floor(vMapUv.y * 0.5)) * 0.9 + vB.x * 40.0);
@@ -347,7 +347,7 @@ export function useCityMaterials() {
           "#include <roughnessmap_fragment>",
           `#include <roughnessmap_fragment>
           {
-            float glassy2 = step(2.0, vB.z * 12.0) * step(vB.x, 0.5);
+            float glassy2 = step(2.0, vB.z * 12.0) * step(vB.x, 0.18);
             roughnessFactor = mix(mix(roughnessFactor, 0.2, glassy2), 0.92, step(0.5, vB.w));
           }`,
         )
@@ -357,14 +357,14 @@ export function useCityMaterials() {
           {
             vec2 cell = floor(vMapUv);
             vec2 f = fract(vMapUv);
-            float glassy = step(2.0, vB.z * 12.0) * step(vB.x, 0.5);
+            float glassy = step(2.0, vB.z * 12.0) * step(vB.x, 0.18);
             float roofMask = 1.0 - step(0.5, vB.w);
             float win = roofMask * mix(step(0.09, f.x) * step(f.x, 0.94) * step(0.41, f.y) * step(f.y, 0.84),
                             step(0.03, f.x) * step(f.x, 0.97) * step(0.1, f.y) * step(f.y, 0.9), glassy);
             float h = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
             // reflexo do céu nos vidros, mais forte em ângulo rasante
             float fres = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 3.0);
-            totalEmissiveRadiance += uSky * (0.05 + 0.45 * fres) * win * (0.25 + 0.75 * glassy) * (1.0 - uNight);
+            totalEmissiveRadiance += uSky * (0.04 + 0.22 * fres) * win * (0.25 + 0.75 * glassy) * (1.0 - uNight);
             vec3 warm = mix(vec3(1.0, 0.76, 0.42), vec3(0.78, 0.88, 1.0), step(0.75, fract(h * 7.0)));
             totalEmissiveRadiance += warm * win * step(h, 0.4) * uNight * 2.2;
           }`,

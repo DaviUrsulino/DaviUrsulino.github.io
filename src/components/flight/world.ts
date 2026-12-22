@@ -5,6 +5,11 @@
  */
 import { AXIS, LAKE_OUTLINE, MONUMENTS_REAL } from "./city-data";
 
+/** Origem do referencial (Rodoviária do Plano Piloto), igual a LAT0/LON0 de scripts/build-city.py. */
+export const ORIGIN = { lat: -15.7939, lon: -47.8828 };
+/** Altura do platô sobre o elipsoide WGS84, em metros (~1.172 m acima do mar menos a ondulação do geoide). Ajuste fino com os tiles. */
+export const GROUND_HEIGHT = 1164;
+
 export type V3 = [number, number, number];
 export type MonumentKey = keyof typeof MONUMENTS_REAL;
 
